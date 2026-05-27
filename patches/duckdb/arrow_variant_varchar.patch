@@ -2,20 +2,20 @@ diff --git a/src/common/arrow/arrow_appender.cpp b/src/common/arrow/arrow_append
 index 72556d403e..ed5b0efe99 100644
 --- a/src/common/arrow/arrow_appender.cpp
 +++ b/src/common/arrow/arrow_appender.cpp
-@@ -8,6 +8,7 @@
+@@ -8,5 +8,6 @@
  #include "duckdb/common/arrow/appender/append_data.hpp"
  #include "duckdb/common/arrow/appender/list.hpp"
  #include "duckdb/function/table/arrow/arrow_duck_schema.hpp"
 +#include "duckdb/common/vector_operations/vector_operations.hpp"
- 
+
  namespace duckdb {
- 
+
 @@ -43,6 +44,10 @@ void ArrowAppender::Append(DataChunk &input, const idx_t from, const idx_t to, c
  			root_data[i]->extension_data->duckdb_to_arrow(*options.client_context, input.data[i], input_data,
  			                                              input_size);
  			root_data[i]->append_vector(*root_data[i], input_data, from, to, input_size);
 +		} else if (types[i].id() == LogicalTypeId::VARIANT) {
-+			Vector varchar_vec(LogicalType::VARCHAR(), input_size);
++			Vector varchar_vec(LogicalType::VARCHAR, input_size);
 +			VectorOperations::Cast(*options.client_context, input.data[i], varchar_vec, input_size);
 +			root_data[i]->append_vector(*root_data[i], varchar_vec, from, to, input_size);
  		} else {
